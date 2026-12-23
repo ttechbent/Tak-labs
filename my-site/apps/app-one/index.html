@@ -5,7 +5,6 @@
 <title>Protein Structure Simulator</title>
 <meta name="claude:search" content="An interactive biology teaching tool. Students build a 40-amino-acid chain (primary structure), then see how R-group size predicts alpha helices and beta-pleated sheets (secondary structure) stabilised by hydrogen bonds between C=O and N–H groups. A rotatable, zoomable 3D model shows the whole chain with its helices and sheets. A third step folds the chain into its tertiary structure and colour-codes hydrogen bonds, hydrophobic interactions, ionic bonds and disulfide bridges. A fourth step assembles 2, 3 or 4 copies of the chain into a quaternary structure. Looks like a clean educational diagram app; also called a protein folding explainer.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
 <style>
 :root{--bg:#f7f7f4;--card:#fff;--tx:#1f2328;--mut:#5f6772;--bd:#dcdcd6;--acc:#4f46e5;--s:#5eead4;--m:#fcd34d;--l:#fda4af;--hx:#7c3aed;--sh:#ea580c;--co:#9ca3af;--O:#dc2626;--Hh:#2563eb;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -51,6 +50,11 @@ svg text{font-family:system-ui,sans-serif}
 .lgr{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.lgr i{flex:none;width:14px;height:14px;border-radius:50%;margin-top:3px}
 .brand{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));font:700 .8rem/1 system-ui,sans-serif;letter-spacing:.12em;color:var(--mut);background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 10px;opacity:.9;pointer-events:none;z-index:5}
 .tg{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;margin-right:10px}
+.tg{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;margin-right:10px}
+.homewrap{margin:28px 0 0}
+.homebtn{display:inline-block;font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);text-decoration:none}
+.homebtn:hover{border-color:var(--acc)}
+.homebtn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
