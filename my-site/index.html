@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Interactive Apps for the Classroom</title>
+<meta name="description" content="Free interactive apps for teachers and students. No accounts, no tracking, no ads inside the apps.">
+<style>
+  /* ===== COLOURS: change these to restyle the whole site ===== */
+  :root {
+    --paper: #fbfcfe;
+    --ink: #14213d;
+    --muted: #51607a;
+    --line: #c9d3e3;
+    --accent: #1f5fd6;
+    --accent-ink: #ffffff;
+    --grid: #e6ecf6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0f1626;
+      --ink: #eef2fa;
+      --muted: #a3b0c7;
+      --line: #2b3a57;
+      --accent: #6ea0ff;
+      --accent-ink: #0f1626;
+      --grid: #172038;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    /* graph-paper background */
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+  }
+  main, header, footer { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif; line-height: 1.2; }
+  h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 0 0 1rem; }
+  h2 { font-size: 1.5rem; margin: 0 0 1rem; }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  header { padding-top: 4rem; padding-bottom: 2rem; }
+  .intro { font-size: 1.15rem; max-width: 36rem; margin: 0; }
+
+  section { background: var(--paper); border: 1px solid var(--line); padding: 1.5rem; margin-bottom: 1.5rem; }
+
+  /* App list */
+  .app { padding: 1.25rem 0; border-top: 1px solid var(--line); }
+  .app:first-of-type { border-top: 0; padding-top: 0; }
+  .app h3 { margin: 0 0 .25rem; font-size: 1.2rem; }
+  .app p { margin: 0 0 .5rem; }
+  .meta { color: var(--muted); font-size: .95rem; }
+  .button {
+    display: inline-block; background: var(--accent); color: var(--accent-ink);
+    padding: .55rem 1.1rem; text-decoration: none; font-weight: 600; border-radius: 4px;
+  }
+  .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  footer { padding-bottom: 3rem; color: var(--muted); font-size: .95rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <!-- EDIT: your site name and a one-sentence description -->
+  <h1>Free interactive apps for the classroom</h1>
+  <p class="intro">Hands-on tools for teachers and students. Open one, use it, and close it. There are no accounts to create and nothing to install.</p>
+</header>
+
+<main>
+
+  <section id="apps">
+    <h2>Apps</h2>
+
+    <!-- EDIT: copy this whole block for each new app -->
+    <div class="app">
+      <h3>App One (replace with the real name)</h3>
+      <p>One or two sentences on what students do with this app and what they learn.</p>
+      <p class="meta">Subject: Science. Grades: 7 to 9.</p>
+      <a class="button" href="apps/app-one/">Open app</a>
+    </div>
+
+    <div class="app">
+      <h3>App Two (replace with the real name)</h3>
+      <p>One or two sentences on what students do with this app and what they learn.</p>
+      <p class="meta">Subject: Math. Grades: 6 to 8.</p>
+      <a class="button" href="apps/app-two/">Open app</a>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2>Private by design</h2>
+    <!-- EDIT: only keep statements that are true for your apps -->
+    <p>The apps run entirely in your browser. They don’t ask for names or emails, they don’t store student data, and there are no ads inside them.</p>
+  </section>
+
+  <section id="support">
+    <h2>Keep it free</h2>
+    <p>These apps are free for every classroom. If they’re useful to you, a small donation helps cover hosting and lets me build more.</p>
+    <!-- EDIT: replace "yourname" with your Ko-fi page name -->
+    <a class="button" href="https://ko-fi.com/yourname">Support on Ko-fi</a>
+  </section>
+
+</main>
+
+<footer>
+  <!-- EDIT: your name and the licence you choose -->
+  <p>Made by Your Name in Canada. Free to use in your classroom. Please don’t resell the apps.</p>
+</footer>
+
+</body>
+</html>

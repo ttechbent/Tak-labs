@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Protein Structure Simulator</title>
+<meta name="claude:search" content="An interactive biology teaching tool. Students build a 40-amino-acid chain (primary structure), then see how R-group size predicts alpha helices and beta-pleated sheets (secondary structure) stabilised by hydrogen bonds between C=O and N–H groups. A rotatable, zoomable 3D model shows the whole chain with its helices and sheets. A third step folds the chain into its tertiary structure and colour-codes hydrogen bonds, hydrophobic interactions, ionic bonds and disulfide bridges. A fourth step assembles 2, 3 or 4 copies of the chain into a quaternary structure. Looks like a clean educational diagram app; also called a protein folding explainer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f7f7f4;--card:#fff;--tx:#1f2328;--mut:#5f6772;--bd:#dcdcd6;--acc:#4f46e5;--s:#5eead4;--m:#fcd34d;--l:#fda4af;--hx:#7c3aed;--sh:#ea580c;--co:#9ca3af;--O:#dc2626;--Hh:#2563eb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181c;--card:#20242a;--tx:#e8eaed;--mut:#9aa3ad;--bd:#363c45;--acc:#818cf8;--s:#2dd4bf;--m:#fbbf24;--l:#fb7185;--hx:#a78bfa;--sh:#fb923c;--O:#f87171;--Hh:#60a5fa}}
+:root[data-theme="dark"]{--bg:#16181c;--card:#20242a;--tx:#e8eaed;--mut:#9aa3ad;--bd:#363c45;--acc:#818cf8;--s:#2dd4bf;--m:#fbbf24;--l:#fb7185;--hx:#a78bfa;--sh:#fb923c;--O:#f87171;--Hh:#60a5fa}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 64px}
+h1{font-size:1.4rem;margin:.2em 0}
+h2{font-size:1.15rem;margin:.2em 0 .4em}
+p{margin:.4em 0}.mut{color:var(--mut);font-size:.9rem}
+.steps{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.st{flex:1;min-width:120px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);font-size:.85rem;color:var(--mut)}
+.st b{display:block;color:var(--tx)}.st.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.st.lock{opacity:.5}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.aa{border:1px solid var(--bd);border-radius:10px;padding:6px 2px;cursor:pointer;color:#111;font:inherit;text-align:center;line-height:1.2}
+.aa b{font-size:1.1rem;display:block}.aa span{font-size:.7rem}
+.aa:disabled{opacity:.35;cursor:not-allowed}
+.c-s{background:var(--s)}.c-m{background:var(--m)}.c-l{background:var(--l)}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;margin:8px 0}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.chain{display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-height:52px}
+.bead{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#111;border:1px solid rgba(0,0,0,.25);position:relative}
+.bead small{position:absolute;bottom:-14px;font-size:.6rem;font-weight:400;color:var(--mut)}
+.chain{padding-bottom:14px}
+.bar{height:3px;width:6px;background:var(--mut)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.b{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.b.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.b:disabled{opacity:.4;cursor:not-allowed}
+.strip{display:flex;flex-wrap:wrap;gap:2px}
+.cell{width:30px;text-align:center;border-radius:6px;color:#fff;font-weight:700;font-size:.85rem;padding:3px 0}
+.cell.H{background:var(--hx)}.cell.E{background:var(--sh)}.cell.C{background:var(--co)}
+svg{max-width:100%;height:auto;display:block;margin:6px auto}
+.rs{fill:var(--s)}.rm{fill:var(--m)}.rl{fill:var(--l)}
+svg text{font-family:system-ui,sans-serif}
+.cap{font-size:.88rem;color:var(--mut)}
+.k{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px 0 8px;vertical-align:-1px}
+.v3{height:min(70vh,440px);border:1px solid var(--bd);border-radius:12px;background:var(--bg);overflow:hidden}
+.fw{display:flex;gap:12px;flex-wrap:wrap}.fw .v3{flex:1 1 360px;min-width:0}.lg{flex:1 1 220px;font-size:.85rem;display:flex;flex-direction:column;gap:6px}
+.lgr{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.lgr i{flex:none;width:14px;height:14px;border-radius:50%;margin-top:3px}
+.brand{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));font:700 .8rem/1 system-ui,sans-serif;letter-spacing:.12em;color:var(--mut);background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 10px;opacity:.9;pointer-events:none;z-index:5}
+.tg{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;margin-right:10px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<main>
+<h1>Protein Structure Simulator</h1>
+<div class="steps" id="steps"></div>
+<div id="view"></div>
+</main>
+<div class="brand">TAK-LABS</div>
+<script>
+const AA=[["G","Gly","Glycine",1],["A","Ala","Alanine",2],["S","Ser","Serine",3],["C","Cys","Cysteine",3],["P","Pro","Proline",3],["D","Asp","Aspartate",3],["N","Asn","Asparagine",3],["T","Thr","Threonine",4],["V","Val","Valine",4],["E","Glu","Glutamate",4],["Q","Gln","Glutamine",4],["L","Leu","Leucine",5],["I","Ile","Isoleucine",5],["M","Met","Methionine",5],["K","Lys","Lysine",5],["H","His","Histidine",5],["R","Arg","Arginine",6],["F","Phe","Phenylalanine",6],["Y","Tyr","Tyrosine",7],["W","Trp","Tryptophan",8]];
+const N=40,info={};AA.forEach(a=>info[a[0]]=a);
+const cls=l=>{const k=kd(l);return k=="h"?"m":k=="+"||k=="-"?"l":"s"};
+let seq=[],step=1;
+
+function assign(){
+  const n=seq.length,lab=seq.map((_,i)=>{let a=Math.max(0,i-2),b=Math.min(n-1,i+2),t=0;for(let j=a;j<=b;j++)t+=info[seq[j]][3];return t/(b-a+1)<=4?"H":"E"});
+  let runs=[],s=0;
+  for(let i=1;i<=n;i++)if(i==n||lab[i]!=lab[s]){runs.push({t:lab[s],a:s,b:i-1});s=i}
+  runs.forEach(r=>{if(r.b-r.a+1<4)r.t="C"});
+  const out=[];runs.forEach(r=>{const l=out[out.length-1];if(l&&l.t==r.t)l.b=r.b;else out.push({...r})});
+  return out;
+}
+const circ=(x,y,i,r=11)=>`<circle class="r${cls(seq[i])}" cx="${x}" cy="${y}" r="${r}" stroke="rgba(0,0,0,.35)"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#111">${seq[i]}</text>`;
+const dots=(x1,y1,x2,y2)=>{const f=(t,c,l)=>`<circle cx="${x1+(x2-x1)*t}" cy="${y1+(y2-y1)*t}" r="3.5" fill="var(${c})"><title>${l}</title></circle>`;return f(.22,"--O","C=O oxygen")+f(.78,"--Hh","N–H hydrogen")};
+
+function helixSVG(g){
+  const n=g.b-g.a+1,st=Math.min(26,560/n),W=Math.round(n*st+70),P=[];
+  for(let i=0;i<n;i++){const t=i*100*Math.PI/180;P.push([35+i*st,50+28*Math.sin(t),Math.cos(t)])}
+  let s=`<svg width="${W}" height="110" viewBox="0 0 ${W} 110" role="img" aria-label="Alpha helix">`;
+  for(let i=0;i+4<n;i++){s+=`<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[i+4][0]}" y2="${P[i+4][1]}" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="4 3"/>`+dots(P[i][0],P[i][1],P[i+4][0],P[i+4][1])}
+  for(let i=0;i+1<n;i++)s+=`<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[i+1][0]}" y2="${P[i+1][1]}" stroke="var(--tx)" stroke-width="${P[i][2]>0?3.5:1.8}" opacity="${P[i][2]>0?1:.5}"/>`;
+  for(let i=0;i<n;i++)s+=circ(P[i][0],P[i][1],g.a+i,10);
+  return s+"</svg>"+`<p class="cap">Residues ${g.a+1}–${g.b+1}: <b>${Math.max(0,n-4)}</b> hydrogen bonds, each linking the C=O of residue <i>i</i> to the N–H of residue <i>i</i>+4, which coils the chain into a helix.</p>`;
+}
+
+function sheetSVG(E){
+  let strands=E.map(g=>{const r=[];for(let i=g.a;i<=g.b;i++)r.push(i);return r});
+  let hairpin=false;
+  if(strands.length==1&&strands[0].length>=6){const r=strands[0],h=Math.floor(r.length/2);strands=[r.slice(0,h),r.slice(h)];hairpin=true}
+  const mx=Math.max(...strands.map(r=>r.length)),W=mx*36+100,H=strands.length*70+30;
+  const pos=(s,c)=>[60+c*36,40+s*70+(((c+s)%2)?8:-8)];
+  const res=(s,c)=>s%2==0?strands[s][c]:strands[s][strands[s].length-1-c];
+  let o=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Beta-pleated sheet">`;
+  for(let s=0;s+1<strands.length;s++){const m=Math.min(strands[s].length,strands[s+1].length);
+    for(let c=0;c<m;c++){const a=pos(s,c),b=pos(s+1,c),top=(c+s)%2==0;
+      o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="4 3"/>`+(top?dots(a[0],a[1],b[0],b[1]):dots(b[0],b[1],a[0],a[1]))}}
+  if(hairpin){const a=pos(0,strands[0].length-1),b=pos(1,strands[1].length-1);o+=`<path d="M${a[0]} ${a[1]} C ${a[0]+40} ${a[1]}, ${b[0]+40} ${b[1]}, ${b[0]} ${b[1]}" fill="none" stroke="var(--tx)" stroke-width="2.5"/>`}
+  strands.forEach((r,s)=>{
+    for(let c=0;c+1<r.length;c++){const a=pos(s,c),b=pos(s,c+1);o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--tx)" stroke-width="3"/>`}
+    const e=pos(s,r.length-1),d=s%2==0?1:-1;o+=`<polygon points="${e[0]+d*12},${e[1]} ${e[0]+d*26},${e[1]-7} ${e[0]+d*26},${e[1]+7}" fill="var(--tx)" transform="translate(${d*0},0)" opacity=".0"/>`;
+    o+=`<text x="${d>0?e[0]+22:e[0]-22}" y="${e[1]+4}" text-anchor="middle" font-size="12" fill="var(--mut)">${d>0?"→":"←"}</text>`;
+    for(let c=0;c<r.length;c++){const p=pos(s,c);o+=circ(p[0],p[1],res(s,c),11)}
+  });
+  o+="</svg>";
+  let nb=0;for(let s=0;s+1<strands.length;s++)nb+=Math.min(strands[s].length,strands[s+1].length);
+  return o+`<p class="cap">${strands.length} strand${strands.length>1?"s":""} ${hairpin?"(one chain folded back on itself as a hairpin)":"lying side by side"}, running in opposite directions (antiparallel; arrows show N→C). <b>${nb}</b> hydrogen bonds connect the C=O of one strand to the N–H of its neighbour, and the sheet looks pleated because the backbone zigzags.${strands.length==1?" A single short strand has no neighbour to bond with, so it needs a partner to form a sheet.":""}</p>`;
+}
+
+let viewer=null;
+function layout(segs){
+  const V=THREE.Vector3,res=[],bonds=[],parts=[],arrows=[];
+  let f=new V(1,0,0),pos=new V(0,0,0),k=0;
+  segs.forEach((g,gi)=>{
+    const n=g.b-g.a+1,loc=[],ids=[];
+    if(g.t=="H"){for(let i=0;i<n;i++){const t=i*1.7453;loc.push(new V(i*1.5,2.3*Math.cos(t),2.3*Math.sin(t)));ids.push(g.a+i)}
+      for(let i=0;i+4<n;i++)bonds.push([g.a+i,g.a+i+4])}
+    else if(g.t=="C"){for(let i=0;i<n;i++){loc.push(new V(i*3,1.4*Math.sin(i*1.1),1.4*Math.cos(i*.8)));ids.push(g.a+i)}}
+    else{
+      let ks=Math.ceil(n/7);if(ks==1&&n>=6)ks=2;
+      const S=[];let p=g.a;
+      for(let s=0;s<ks;s++){const L=Math.floor(n/ks)+(s<n%ks?1:0);S.push(Array.from({length:L},(_,j)=>p+j));p+=L}
+      const at=(s,c)=>s%2?S[s][S[s].length-1-c]:S[s][c];
+      S.forEach((r,s)=>{const L=r.length;
+        for(let j=0;j<L;j++){const c=s%2?L-1-j:j;loc.push(new V(c*3.3,(c+s)%2?.9:-.9,s*4.8));ids.push(r[j])}
+        if(L>1)arrows.push([r[L-2],r[L-1]]);
+        if(s<ks-1){const c=s%2?0:L-1;loc.push(new V(c*3.3+(s%2?-1.8:1.8),0,s*4.8+2.4));ids.push(-1);
+          for(let c2=0;c2<Math.min(L,S[s+1].length);c2++)bonds.push([at(s,c2),at(s+1,c2)])}
+      });
+    }
+    const p0=loc[0].clone();loc.forEach(v=>v.sub(p0));
+    const ref=Math.abs(f.y)<.9?new V(0,1,0):new V(1,0,0),w=new V().crossVectors(f,ref).normalize(),u=new V().crossVectors(w,f);
+    const M=new THREE.Matrix4().makeBasis(f,u,w),start=gi?pos.clone():new V();
+    loc.forEach((v,i)=>{v.applyMatrix4(M).add(start);if(ids[i]>=0)res[ids[i]]=v});
+    const end=loc[loc.length-1],a=1.05,d=k%2?u:w,sg=k%3==2?-1:1;
+    f=f.clone().multiplyScalar(Math.cos(a)).addScaledVector(d,Math.sin(a)*sg).normalize();
+    pos=end.clone().addScaledVector(f,3.8);k++;
+    parts.push({t:g.t,pts:loc,ids});
+  });
+  return{res,bonds,parts,arrows};
+}
+function show3D(box,segs){
+  if(typeof THREE==="undefined"){box.innerHTML='<p class="cap" style="padding:12px">The 3D library could not be loaded.</p>';return}
+  const T=THREE,{res,bonds,parts,arrows}=layout(segs);
+  const scene=new T.Scene(),pivot=new T.Group(),grp=new T.Group();pivot.add(grp);scene.add(pivot);
+  scene.add(new T.AmbientLight(0xffffff,.75));const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(1,1.5,2);scene.add(dl);
+  const col={H:0x8b5cf6,E:0xf97316,C:0x9ca3af},rad={H:.42,E:.5,C:.3};
+  const tube=(pts,c,r)=>{if(pts.length>1)tg.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),Math.max(8,pts.length*8),r,10),new T.MeshStandardMaterial({color:c,roughness:.5})))};
+  const tg=new T.Group();grp.add(tg);
+  
+  const ag=new T.Group();grp.add(ag);arrows.forEach(([a,b])=>{const d=new T.Vector3().subVectors(res[b],res[a]).normalize(),m=new T.Mesh(new T.ConeGeometry(.95,1.8,16),new T.MeshStandardMaterial({color:0xf97316}));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);m.position.copy(res[b]).addScaledVector(d,.9);ag.add(m)});
+  const rg=new T.Group(),cc={s:0x2dd4bf,m:0xfbbf24,l:0xfb7185};
+  seq.forEach((l,i)=>{const m=new T.Mesh(new T.SphereGeometry(.4+info[l][3]*.07,16,12),new T.MeshStandardMaterial({color:cc[cls(l)]}));m.position.copy(res[i]);rg.add(m)});grp.add(rg);
+  const pp=[];bonds.forEach(([a,b])=>pp.push(res[a],res[b]));
+  const hb=new T.LineSegments(new T.BufferGeometry().setFromPoints(pp),new T.LineDashedMaterial({color:0x10b981,dashSize:.35,gapSize:.25}));
+  if(pp.length)hb.computeLineDistances();hb.material.transparent=true;grp.add(hb);
+  const bb=new T.Box3().setFromPoints(res),sz=bb.getSize(new T.Vector3()).length()+6,cen=bb.getCenter(new T.Vector3());grp.position.sub(cen);
+  const rows=Math.ceil(N/10),S=seq.map((_,i)=>{const r=Math.floor(i/10),c=r%2?9-i%10:i%10;return new T.Vector3((c-4.5)*3.8,((rows-1)/2-r)*6,Math.sin(i*.9)*1.2).add(cen)});
+  const build=e=>{while(tg.children.length){const m=tg.children[0];tg.remove(m);m.geometry.dispose();m.material.dispose()}
+    const P=i=>new T.Vector3().lerpVectors(S[i],res[i],e);
+    parts.forEach(p=>tube(p.pts.map((v,k)=>{if(p.ids[k]>=0)return new T.Vector3().lerpVectors(S[p.ids[k]],v,e);return S[p.ids[k-1]].clone().add(S[p.ids[k+1]]).multiplyScalar(.5).lerp(v,e)}),col[p.t],rad[p.t]));
+    segs.forEach((g,i)=>{if(i)tube([P(g.a-1),P(g.a)],0x9ca3af,.3)});
+    rg.children.forEach((m,i)=>m.position.lerpVectors(S[i],res[i],e));
+    ag.visible=e>=1;hb.material.opacity=Math.max(0,(e-.75)*4)};
+  build(0);
+  const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;let t0=rm?-1e9:1e15,lastE=-1;
+  if(!rm)new IntersectionObserver((en,ob)=>{if(en[0].isIntersecting){t0=performance.now()+500;ob.disconnect()}}).observe(box);
+  const anim=()=>{if(!cv.isConnected)return;requestAnimationFrame(anim);const x=Math.min(1,Math.max(0,(performance.now()-t0)/3500)),e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;if(e!==lastE){build(e);lastE=e}};
+  requestAnimationFrame(anim);
+  document.getElementById("v3replay").onclick=()=>{t0=performance.now()+300;lastE=-1};
+  const cam=new T.PerspectiveCamera(45,1,.1,1000),z0=Math.max(30,sz*1.15);cam.position.z=z0;
+  const rd=new T.WebGLRenderer({antialias:true,alpha:true}),cv=rd.domElement;box.appendChild(cv);cv.style.cssText="width:100%;height:100%;display:block;touch-action:none;cursor:grab";
+  const fit=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;rd.setPixelRatio(Math.min(2,devicePixelRatio));rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+  const ro=new ResizeObserver(fit);ro.observe(box);fit();
+  const $=id=>document.getElementById(id),X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0);let auto=true,run=true;
+  $("v3rot").onchange=e=>auto=e.target.checked;
+  $("v3res").onchange=e=>rg.visible=e.target.checked;
+  $("v3hb").onchange=e=>hb.visible=e.target.checked;
+  $("v3reset").onclick=()=>{pivot.quaternion.identity();cam.position.z=z0};
+  const ptrs=new Map(),zoom=k=>{cam.position.z=Math.min(z0*2.5,Math.max(z0*.25,cam.position.z*k))},dist=()=>{const [a,b]=[...ptrs.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+  let last=1;
+  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);auto=false;$("v3rot").checked=false;if(ptrs.size==2)last=dist()});
+  cv.addEventListener("pointermove",e=>{const o=ptrs.get(e.pointerId);if(!o)return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptrs.size==1){pivot.rotateOnWorldAxis(Y,(e.clientX-o[0])*.01);pivot.rotateOnWorldAxis(X,(e.clientY-o[1])*.01)}
+    else if(ptrs.size==2){const d=dist();zoom(last/d);last=d}});
+  const up=e=>ptrs.delete(e.pointerId);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  cv.addEventListener("wheel",e=>{e.preventDefault();zoom(1+e.deltaY*.001)},{passive:false});
+  (function loop(){if(!run)return;requestAnimationFrame(loop);if(auto&&!ptrs.size)pivot.rotateOnWorldAxis(Y,.004);rd.render(scene,cam)})();
+  viewer={stop(){run=false;ro.disconnect();rd.dispose();cv.remove()}};
+}
+const kd=l=>"GAVLIMFWP".includes(l)?"h":"STNQY".includes(l)?"p":"KRH".includes(l)?"+":"DE".includes(l)?"-":"c";
+function fold(segs){
+  const V=THREE.Vector3,P=layout(segs).res.map(v=>v.clone()),sid=[],sp=[],pr=[];
+  segs.forEach((g,s)=>{for(let i=g.a;i<=g.b;i++){sid[i]=s;for(let j=i+1;j<=g.b;j++)sp.push([i,j,P[i].distanceTo(P[j]),.02])}if(g.a)sp.push([g.a-1,g.a,3.8,.1])});
+  const idx=k=>seq.map((l,i)=>kd(l)==k?i:-1).filter(i=>i>=0),cs=idx("c"),used=new Set();
+  for(let a=0,b=cs.length-1;a<b;a++,b--)if(cs[b]-cs[a]>=4){pr.push([cs[a],cs[b],"ss",5.5]);used.add(cs[a]);used.add(cs[b])}
+  const mt=(A,B,t,r)=>A.forEach(i=>{if(used.has(i))return;let best=-1;B.forEach(j=>{if(j==i||used.has(j)||Math.abs(i-j)<5)return;if(best<0||Math.abs(i-j)<Math.abs(i-best))best=j});if(best>=0){used.add(i);used.add(best);pr.push([i,best,t,r])}});
+  mt(idx("+"),idx("-"),"io",6);mt(idx("p"),idx("p"),"hb",6);
+  pr.forEach(([i,j,t,r])=>sp.push([i,j,r,.08]));
+  let h=7;for(const ch of seq.join(""))h=(h*31+ch.charCodeAt(0))>>>0;
+  const rnd=()=>{h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
+  const P0=P.map(p=>p.clone());P.forEach(p=>p.add(new V(rnd()-.5,rnd()-.5,rnd()-.5)));
+  const H=idx("h");
+  for(let it=0;it<700;it++){
+    const Fo=P.map(()=>new V()),c=new V(),hc=new V();
+    P.forEach(p=>c.add(p));c.multiplyScalar(1/N);H.forEach(i=>hc.add(P[i]));if(H.length)hc.multiplyScalar(1/H.length);
+    sp.forEach(([i,j,r,k])=>{const d=new V().subVectors(P[j],P[i]),l=d.length()||1,f=(l-r)*k/l;Fo[i].addScaledVector(d,f);Fo[j].addScaledVector(d,-f)});
+    for(let i=0;i<N;i++)for(let j=i+2;j<N;j++)if(sid[i]!=sid[j]){const d=new V().subVectors(P[j],P[i]),l=d.length()||1;if(l<4.6){const f=(4.6-l)*.12/l;Fo[i].addScaledVector(d,-f);Fo[j].addScaledVector(d,f)}}
+    for(let i=0;i<N;i++){const to=(q,k)=>Fo[i].addScaledVector(new V().subVectors(q,P[i]),k);to(c,.002);if(kd(seq[i])=="h"){to(hc,.02);to(c,.01)}else to(c,-.006)}
+    P.forEach((p,i)=>p.addScaledVector(Fo[i],.5));
+  }
+  const bonds=[],cnt={ss:0,io:0,hb:0,hp:0};
+  pr.forEach(([i,j,t])=>{if(P[i].distanceTo(P[j])<10){bonds.push([i,j,t]);cnt[t]++}});
+  for(let a=0;a<H.length;a++)for(let b=a+1;b<H.length;b++){const i=H[a],j=H[b];if(sid[i]!=sid[j]&&P[i].distanceTo(P[j])<7.5&&cnt.hp<60){bonds.push([i,j,"hp"]);cnt.hp++}}
+  return{P,bonds,cnt,P0};
+}
+function showFold(box,segs){
+  if(typeof THREE==="undefined"){box.innerHTML='<p class="cap" style="padding:12px">The 3D library could not be loaded.</p>';return}
+  const T=THREE,{P,bonds,cnt,P0}=fold(segs),scene=new T.Scene(),pivot=new T.Group(),grp=new T.Group(),Y=new T.Vector3(0,1,0),X=new T.Vector3(1,0,0);pivot.add(grp);scene.add(pivot);
+  scene.add(new T.AmbientLight(0xffffff,.75));const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(1,1.5,2);scene.add(dl);
+  const col={H:0x8b5cf6,E:0xf97316,C:0x9ca3af},mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.5,transparent:o<1,opacity:o});
+  const tube=(pts,c)=>{if(pts.length>1)tg.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),Math.max(8,pts.length*8),.3,8),mat(c,.55)))};
+  const tg=new T.Group();grp.add(tg);const sph=[];
+  const sc={h:0xfbbf24,p:0x2dd4bf,"+":0xfb7185,"-":0x9f1239,c:0x0f766e};
+  seq.forEach((l,i)=>{const m=new T.Mesh(new T.SphereGeometry(.4+info[l][3]*.07,16,12),mat(sc[kd(l)],1));m.position.copy(P[i]);grp.add(m);sph.push(m)});
+  const BC={ss:[0xf59e0b,.3],io:[0xd946ef,.17],hb:[0x06b6d4,.13],hp:[0x84cc16,.09]},G={};
+  for(const t in BC)grp.add(G[t]=new T.Group());
+  bonds.forEach(([i,j,t])=>{const d=new T.Vector3().subVectors(P[j],P[i]),r=BC[t][1],m=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),8),mat(BC[t][0],t=="hp"?.8:1));m.position.copy(P[i]).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(Y,d.normalize());G[t].add(m)});
+  const hx=c=>"#"+c.toString(16).padStart(6,"0"),LG=[["ss","Disulfide bridge","covalent S–S link between two cysteines (C)"],["io","Ionic bond","attraction between positive (K, R, H) and negative (D, E) R-groups"],["hb","Hydrogen bond","between polar R-groups (S, T, N, Q, Y)"],["hp","Hydrophobic interaction","nonpolar R-groups (G, A, V, L, I, M, F, W, P) cluster in the core, away from water"]];
+  const lg=document.getElementById("lg");
+  lg.innerHTML="<b>Bond type (number in your chain)</b>"+LG.map(([t,n,d])=>`<label class="lgr"><input type="checkbox" checked data-t="${t}" style="display:none"><i style="background:${hx(BC[t][0])}"></i><span><b>${n}</b> (${cnt[t]})<br>${d}</span></label>`).join("")+"<b style='margin-top:6px'>R-group type (beads)</b>"+[["h","Non-polar"],["p","Polar"],["+","Charged (+)"],["-","Charged (−)"],["c","Cysteine (polar)"]].map(([k,n])=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:8px;background:${hx(sc[k])}"></i>${n}</span>`).join("")+"<span class='cap'>Tick a bond type to show or hide it. Purple, orange and grey ribbons are the helices, sheets and loops.</span>";
+  lg.querySelectorAll("input").forEach(cb=>{cb.style.display="";cb.onchange=()=>G[cb.dataset.t].visible=cb.checked});
+  const bb=new T.Box3().setFromPoints(P),bs=new T.Box3().setFromPoints(P0),sz=bb.getSize(new T.Vector3()).length()+6,cE=bb.getCenter(new T.Vector3()),cS=bs.getCenter(new T.Vector3()),s0=Math.min(1,sz/(bs.getSize(new T.Vector3()).length()+6));
+  const build=e=>{while(tg.children.length){const m=tg.children[0];tg.remove(m);m.geometry.dispose();m.material.dispose()}
+    const Q=P0.map((a,i)=>new T.Vector3().lerpVectors(a,P[i],e));
+    segs.forEach((g,i)=>{tube(Q.slice(g.a,g.b+1),col[g.t]);if(i)tube([Q[g.a-1],Q[g.a]],0x9ca3af)});
+    sph.forEach((m,i)=>m.position.copy(Q[i]));
+    grp.position.copy(new T.Vector3().lerpVectors(cS,cE,e).negate());pivot.scale.setScalar(s0+(1-s0)*e);
+    for(const t in G)G[t].visible=e>=1&&lg.querySelector('[data-t="'+t+'"]').checked};
+  build(0);
+  const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;let t0=rm?-1e9:1e15,lastE=-1;
+  if(!rm)new IntersectionObserver((en,ob)=>{if(en[0].isIntersecting){t0=performance.now()+500;ob.disconnect()}}).observe(box);
+  const anim=()=>{if(!cv.isConnected)return;requestAnimationFrame(anim);const x=Math.min(1,Math.max(0,(performance.now()-t0)/3500)),e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;if(e!==lastE){build(e);lastE=e}};
+  requestAnimationFrame(anim);
+  document.getElementById("f3replay").onclick=()=>{t0=performance.now()+300;lastE=-1};
+  const cam=new T.PerspectiveCamera(45,1,.1,1000),z0=Math.max(30,sz*1.3);cam.position.z=z0;
+  const rd=new T.WebGLRenderer({antialias:true,alpha:true}),cv=rd.domElement;box.appendChild(cv);cv.style.cssText="width:100%;height:100%;display:block;touch-action:none;cursor:grab";
+  const fit=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;rd.setPixelRatio(Math.min(2,devicePixelRatio));rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+  const ro=new ResizeObserver(fit);ro.observe(box);fit();
+  const $=id=>document.getElementById(id);let auto=true,run=true,last=1;
+  $("f3rot").onchange=e=>auto=e.target.checked;
+  $("f3reset").onclick=()=>{pivot.quaternion.identity();cam.position.z=z0};
+  const ptrs=new Map(),zoom=k=>{cam.position.z=Math.min(z0*2.5,Math.max(z0*.25,cam.position.z*k))},dist=()=>{const [a,b]=[...ptrs.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);auto=false;$("f3rot").checked=false;if(ptrs.size==2)last=dist()});
+  cv.addEventListener("pointermove",e=>{const o=ptrs.get(e.pointerId);if(!o)return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptrs.size==1){pivot.rotateOnWorldAxis(Y,(e.clientX-o[0])*.01);pivot.rotateOnWorldAxis(X,(e.clientY-o[1])*.01)}
+    else if(ptrs.size==2){const d=dist();zoom(last/d);last=d}});
+  const up=e=>ptrs.delete(e.pointerId);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  cv.addEventListener("wheel",e=>{e.preventDefault();zoom(1+e.deltaY*.001)},{passive:false});
+  (function loop(){if(!run)return;requestAnimationFrame(loop);if(auto&&!ptrs.size)pivot.rotateOnWorldAxis(Y,.004);rd.render(scene,cam)})();
+  viewer={stop(){run=false;ro.disconnect();rd.dispose();cv.remove()}};
+}
+let ncopy=2;
+function showQuat(box,segs,n){
+  if(typeof THREE==="undefined"){box.innerHTML='<p class="cap" style="padding:12px">The 3D library could not be loaded.</p>';return}
+  const T=THREE,V=T.Vector3,F=fold(segs),c=new V(),Y=new V(0,1,0),X=new V(1,0,0);
+  F.P.forEach(p=>c.add(p));c.multiplyScalar(1/N);
+  const B=F.P.map(p=>p.clone().sub(c)),Rr=Math.max(...B.map(p=>p.length()));
+  const place=D=>Array.from({length:n},(_,j)=>B.map(p=>new V(p.x+D,p.y,p.z).applyAxisAngle(Y,2*Math.PI*j/n)));
+  const gap=Q=>{let m=1e9;for(let j=0;j<(n==2?1:n);j++){const k=(j+1)%n;Q[j].forEach(a=>Q[k].forEach(b=>{m=Math.min(m,a.distanceTo(b))}))}return m};
+  let D=2,Q=place(D);while(gap(Q)<4.2&&D<Rr*4){D+=.25;Q=place(D)}
+  const cnt={ss:0,io:0,hb:0,hp:0},inter=[],cap={ss:2,io:10,hb:12,hp:30};
+  (n==2?[[0,1]]:Array.from({length:n},(_,j)=>[j,(j+1)%n])).forEach(([a,b])=>{
+    const cand=[],uc=new Map(),lim=t=>t=="ss"?1:t=="hp"?3:2,ct={ss:0,io:0,hb:0,hp:0};
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++){const d=Q[a][i].distanceTo(Q[b][j]),x=kd(seq[i]),y=kd(seq[j]);let t=null;
+      if(x=="c"&&y=="c"&&d<8)t="ss";else if(x!=y&&"+-".includes(x)&&"+-".includes(y)&&d<10)t="io";else if(x=="p"&&y=="p"&&d<9)t="hb";else if(x=="h"&&y=="h"&&d<8.5)t="hp";
+      if(t)cand.push([d,i,j,t])}
+    cand.sort((u,v)=>u[0]-v[0]).forEach(([d,i,j,t])=>{const ka="a"+i,kb="b"+j;if(ct[t]>=cap[t]||(uc.get(t+ka)||0)>=lim(t)||(uc.get(t+kb)||0)>=lim(t))return;uc.set(t+ka,(uc.get(t+ka)||0)+1);uc.set(t+kb,(uc.get(t+kb)||0)+1);ct[t]++;cnt[t]++;inter.push([Q[a][i],Q[b][j],t])});
+  });
+  const scene=new T.Scene(),pivot=new T.Group(),grp=new T.Group();pivot.add(grp);scene.add(pivot);
+  scene.add(new T.AmbientLight(0xffffff,.75));const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(1,1.5,2);scene.add(dl);
+  const CC=[0x3b82f6,0xf97316,0x22c55e,0xec4899],CN=["A","B","C","D"],mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.5,transparent:o<1,opacity:o});
+  const tube=(pts,c)=>{if(pts.length>1)tg.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),Math.max(8,pts.length*8),.32,8),mat(c,.9)))};
+  const tg=new T.Group();grp.add(tg);const sph=Array.from({length:n},()=>[]);
+  for(let j=0;j<n;j++){
+    Q[j].forEach(p=>{const m=new T.Mesh(new T.SphereGeometry(.5,10,8),mat(CC[j],1));m.position.copy(p);grp.add(m);sph[j].push(m)})}
+  const BC={ss:[0xf59e0b,.35],io:[0xd946ef,.22],hb:[0x06b6d4,.18],hp:[0x84cc16,.12]},G={},IN=new T.Group();IN.visible=false;grp.add(IN);
+  for(const t in BC)grp.add(G[t]=new T.Group());
+  const cyl=(g,a,b,t,k,o)=>{const d=new V().subVectors(b,a),r=BC[t][1]*k,m=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),8),mat(BC[t][0],o));m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(Y,d.normalize());g.add(m)};
+  inter.forEach(([a,b,t])=>cyl(G[t],a,b,t,1,t=="hp"?.8:1));
+  for(let j=0;j<n;j++)F.bonds.forEach(([i,k,t])=>cyl(IN,Q[j][i],Q[j][k],t,.5,.6));
+  const hx=c=>"#"+c.toString(16).padStart(6,"0"),LG=[["ss","Disulfide bridge"],["io","Ionic bond"],["hb","Hydrogen bond"],["hp","Hydrophobic interaction"]],lg=document.getElementById("lg");
+  lg.innerHTML="<b>Bonds between chains</b>"+LG.map(([t,nm])=>`<label class="lgr"><input type="checkbox" checked data-t="${t}"><i style="background:${hx(BC[t][0])}"></i><span><b>${nm}</b> (${cnt[t]})</span></label>`).join("")+"<b style='margin-top:6px'>Chains</b>"+CN.slice(0,n).map((s,j)=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:8px;background:${hx(CC[j])}"></i>Chain ${s}</span>`).join("")+`<span class='cap'>${inter.length?"Tick a bond type to show or hide it.":"No bonds formed between these chains. Try a sequence with more polar, charged or hydrophobic residues."}</span>`;
+  lg.querySelectorAll("input").forEach(cb=>cb.onchange=()=>G[cb.dataset.t].visible=cb.checked);
+  document.getElementById("q4in").onchange=e=>IN.visible=e.target.checked;
+  const bb=new T.Box3().setFromPoints(Q.flat()),sz=bb.getSize(new V()).length()+8,cE=bb.getCenter(new V());
+  const Ds=D*2.3,bs=new T.Box3().setFromPoints(place(Ds).flat()),cS=bs.getCenter(new V()),s0=Math.min(1,sz/(bs.getSize(new V()).length()+8));
+  const build=e=>{while(tg.children.length){const m=tg.children[0];tg.remove(m);m.geometry.dispose();m.material.dispose()}
+    const Qe=place(Ds+(D-Ds)*e);
+    for(let j=0;j<n;j++){segs.forEach((g,i)=>{tube(Qe[j].slice(g.a,g.b+1),CC[j]);if(i)tube([Qe[j][g.a-1],Qe[j][g.a]],CC[j])});sph[j].forEach((m,i)=>m.position.copy(Qe[j][i]))}
+    grp.position.copy(new V().lerpVectors(cS,cE,e).negate());pivot.scale.setScalar(s0+(1-s0)*e);
+    for(const t in G)G[t].visible=e>=1&&lg.querySelector('[data-t="'+t+'"]').checked;
+    IN.visible=e>=1&&document.getElementById("q4in").checked};
+  build(0);
+  const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;let t0=rm?-1e9:1e15,lastE=-1;
+  if(!rm)new IntersectionObserver((en,ob)=>{if(en[0].isIntersecting){t0=performance.now()+500;ob.disconnect()}}).observe(box);
+  const anim=()=>{if(!cv.isConnected)return;requestAnimationFrame(anim);const x=Math.min(1,Math.max(0,(performance.now()-t0)/3500)),e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;if(e!==lastE){build(e);lastE=e}};
+  requestAnimationFrame(anim);
+  document.getElementById("q4replay").onclick=()=>{t0=performance.now()+300;lastE=-1};
+  const cam=new T.PerspectiveCamera(45,1,.1,1000),z0=Math.max(40,sz*1.3);cam.position.z=z0;
+  const rd=new T.WebGLRenderer({antialias:true,alpha:true}),cv=rd.domElement;box.appendChild(cv);cv.style.cssText="width:100%;height:100%;display:block;touch-action:none;cursor:grab";
+  const fit=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;rd.setPixelRatio(Math.min(2,devicePixelRatio));rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+  const ro=new ResizeObserver(fit);ro.observe(box);fit();
+  const $=id=>document.getElementById(id);let auto=true,run=true,last=1;
+  $("f3rot").onchange=e=>auto=e.target.checked;
+  $("f3reset").onclick=()=>{pivot.quaternion.identity();cam.position.z=z0};
+  const ptrs=new Map(),zoom=k=>{cam.position.z=Math.min(z0*2.5,Math.max(z0*.25,cam.position.z*k))},dist=()=>{const [a,b]=[...ptrs.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);auto=false;$("f3rot").checked=false;if(ptrs.size==2)last=dist()});
+  cv.addEventListener("pointermove",e=>{const o=ptrs.get(e.pointerId);if(!o)return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptrs.size==1){pivot.rotateOnWorldAxis(Y,(e.clientX-o[0])*.01);pivot.rotateOnWorldAxis(X,(e.clientY-o[1])*.01)}
+    else if(ptrs.size==2){const d=dist();zoom(last/d);last=d}});
+  const up=e=>ptrs.delete(e.pointerId);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  cv.addEventListener("wheel",e=>{e.preventDefault();zoom(1+e.deltaY*.001)},{passive:false});
+  (function loop(){if(!run)return;requestAnimationFrame(loop);if(auto&&!ptrs.size)pivot.rotateOnWorldAxis(Y,.004);rd.render(scene,cam)})();
+  viewer={stop(){run=false;ro.disconnect();rd.dispose();cv.remove()}};
+}
+function render(){
+  const stp=["Primary","Secondary","Tertiary","Quaternary"],sub=["Amino acid sequence","Helices & sheets","3D folding","Multiple chains"];
+  document.getElementById("steps").innerHTML=stp.map((t,i)=>`<div class="st ${step==i+1?"on":""} ${i>3?"lock":""}"><b>${i+1}. ${t}</b>${sub[i]}${i>3?" (coming soon)":""}</div>`).join("");
+  const v=document.getElementById("view");if(viewer){viewer.stop();viewer=null}
+  if(step==1){
+    v.innerHTML=`<div class="card"><h2>Build the primary structure</h2>
+<p>Click amino acids to add them to the chain (${N} total). The order you choose is the protein’s primary structure: residues joined by peptide bonds from the N-terminus to the C-terminus. The dots on each button show how large its R-group is (more dots = bulkier), which will matter in the next step.</p>
+<div class="leg"><span><i style="background:var(--m)"></i>Non-polar</span><span><i style="background:var(--s)"></i>Polar (uncharged)</span><span><i style="background:var(--l)"></i>Charged</span></div>
+<div class="pal">${AA.map(a=>`<button class="aa c-${cls(a[0])}" data-l="${a[0]}" title="${a[2]}" ${seq.length>=N?"disabled":""}><b>${a[0]}</b><span style="display:block">${a[1]}</span><span title="R-group size" style="display:block;letter-spacing:1px;font-size:.55rem">${"●".repeat(Math.ceil(a[3]/2))}</span></button>`).join("")}</div></div>
+<div class="card"><h2>Your chain <span class="mut">(${seq.length}/${N})</span></h2>
+<div class="chain"><span class="mut">N–</span>${seq.map((l,i)=>(i?'<span class="bar"></span>':"")+`<div class="bead c-${cls(l)}" title="${info[l][2]}">${l}<small>${i+1}</small></div>`).join("")}<span class="mut">–C</span></div>
+<div class="btns"><button class="b" id="undo" ${seq.length?"":"disabled"}>Undo</button><button class="b" id="clr" ${seq.length?"":"disabled"}>Clear</button><button class="b" id="rnd">Random</button><button class="b" id="pH">Preset: small</button><button class="b" id="pE">Preset: bulky</button><button class="b" id="pM">Preset: mixed</button><button class="b p" id="next" ${seq.length==N?"":"disabled"}>Next: secondary structure →</button></div></div>`;
+    v.querySelectorAll(".aa").forEach(b=>b.onclick=()=>{if(seq.length<N){seq.push(b.dataset.l);render()}});
+    const pick=g=>{const p=AA.filter(a=>g(a[3])).map(a=>a[0]);return Array.from({length:N},()=>p[Math.random()*p.length|0])};
+    const set=a=>{seq=a;render()};
+    document.getElementById("undo").onclick=()=>{seq.pop();render()};
+    document.getElementById("clr").onclick=()=>set([]);
+    document.getElementById("rnd").onclick=()=>set(pick(()=>true));
+    document.getElementById("pH").onclick=()=>set(pick(b=>b<=4));
+    document.getElementById("pE").onclick=()=>set(pick(b=>b>=5));
+    document.getElementById("pM").onclick=()=>set([...pick(b=>b<=3).slice(0,14),...pick(b=>b>=5).slice(0,13),...pick(b=>b<=4).slice(0,13)]);
+    document.getElementById("next").onclick=()=>{step=2;render();scrollTo(0,0)};
+  } else if(step==4){
+    v.innerHTML=`<div class="card"><h2>Quaternary structure</h2><p>Several polypeptide chains (subunits) can assemble into one functional protein. Here your chain pairs with identical copies of itself, held together by the same kinds of R-group interactions as in the tertiary structure, now acting <b>between</b> chains.</p><div class="btns" style="align-items:center;margin:8px 0"><span>Number of copies:</span>${[2,3,4].map(k=>`<button class="b ${ncopy==k?"p":""}" data-n="${k}">${k}</button>`).join("")}</div><div class="fw"><div id="v3" class="v3"></div><div class="lg" id="lg"></div></div><div class="btns" style="align-items:center"><label class="tg"><input type="checkbox" id="f3rot" checked>Auto-rotate</label><label class="tg"><input type="checkbox" id="q4in">Show bonds within each chain</label><button class="b" id="f3reset">Reset view</button><button class="b" id="q4replay">↻ Replay assembly</button></div><p class="cap">Watch the chains come together and lock into place (press Replay to watch again). Drag to rotate, pinch or scroll to zoom. Many real proteins are built from identical subunits like this, while others combine different chains (hemoglobin has two alpha and two beta chains). Some also bind non-protein groups such as heme.</p></div><div class="btns"><button class="b" id="back">← Back to tertiary structure</button></div>`;
+    v.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ncopy=+b.dataset.n;render()});
+    document.getElementById("back").onclick=()=>{step=3;render()};
+    showQuat(document.getElementById("v3"),assign(),ncopy);
+  } else if(step==3){
+    v.innerHTML=`<div class="card"><h2>Tertiary structure</h2><p>The R-groups now interact with each other and with the surrounding water, pulling the helices, sheets and loops into one compact 3D shape. Nonpolar R-groups bury themselves in the core, away from water, while polar and charged R-groups sit near the surface and bond with each other.</p><div class="fw"><div id="v3" class="v3"></div><div class="lg" id="lg"></div></div><div class="btns" style="align-items:center"><label class="tg"><input type="checkbox" id="f3rot" checked>Auto-rotate</label><button class="b" id="f3reset">Reset view</button><button class="b" id="f3replay">↻ Replay folding</button></div><p class="cap">Watch the helices, sheets and loops fold into one compact shape (press Replay to watch again). Drag to rotate, pinch or scroll to zoom. This is a simplified model: the same sequence always folds the same way here, but real proteins fold by far more complex physics.</p></div><div class="btns"><button class="b" id="back">← Back to secondary structure</button><button class="b p" id="to4">Next: quaternary structure →</button></div>`;
+    document.getElementById("back").onclick=()=>{step=2;render()};
+    showFold(document.getElementById("v3"),assign());
+    document.getElementById("to4").onclick=()=>{step=4;render();scrollTo(0,0)};
+  } else {
+    const segs=assign(),cnt={H:0,E:0,C:0};segs.forEach(g=>cnt[g.t]+=g.b-g.a+1);
+    const H=segs.filter(g=>g.t=="H"),E=segs.filter(g=>g.t=="E");
+    const verdict=H.length&&E.length?"a combination of alpha helices and beta-pleated sheets":H.length?"alpha helices":E.length?"beta-pleated sheets":"mostly flexible loops (no regular secondary structure)";
+    const pc=k=>Math.round(cnt[k]/N*100);
+    const strip=segs.map(g=>seq.slice(g.a,g.b+1).map(l=>`<div class="cell ${g.t}">${l}</div>`).join("")).join('<span style="width:8px"></span>');
+    v.innerHTML=`<div class="card"><h2>Secondary structure</h2>
+<p>Your chain forms <b>${verdict}</b>: ${pc("H")}% helix, ${pc("E")}% sheet, ${pc("C")}% loop.</p>
+<div class="strip">${strip}</div>
+<p class="leg"><span><i style="background:var(--hx)"></i>Helix (compact R-groups)</span><span><i style="background:var(--sh)"></i>Sheet (bulky R-groups)</span><span><i style="background:var(--co)"></i>Loop / turn</span></p>
+<p class="cap">Rule of thumb used here: stretches whose R-groups are, on average, small and compact fit tightly into a helix. Bulky R-groups crowd each other in a helix, so the chain stretches out into strands that pair up as a sheet. Stretches shorter than 4 residues are too short to form a regular structure. (Real proteins are more nuanced; for example proline and glycine often break helices.)</p>
+<p class="cap"><span class="k" style="background:var(--O)"></span>C=O oxygen <span class="k" style="background:var(--Hh)"></span>N–H hydrogen <span class="k" style="background:var(--mut)"></span>dashed line = hydrogen bond</p><p class="cap">Residue colours: <span class="k" style="background:var(--m)"></span>non-polar<span class="k" style="background:var(--s)"></span>polar<span class="k" style="background:var(--l)"></span>charged</p></div>
+<div class="card"><h2>3D model of the whole chain</h2>
+<p class="cap">Watch your chain fold from its primary structure into helices and sheets (press Replay to watch again). Drag to rotate, pinch or scroll to zoom. The helices (purple), sheets (orange, arrows point toward the C-terminus) and loops (grey) are joined in sequence order. Green dashed lines are the same hydrogen bonds shown below. Beads are coloured by type: non-polar, polar or charged.</p>
+<div id="v3" class="v3"></div>
+<div class="btns" style="align-items:center"><label class="tg"><input type="checkbox" id="v3rot" checked>Auto-rotate</label><label class="tg"><input type="checkbox" id="v3res" checked>Residues</label><label class="tg"><input type="checkbox" id="v3hb" checked>H-bonds</label><button class="b" id="v3reset">Reset view</button><button class="b" id="v3replay">↻ Replay folding</button></div>
+<p class="cap">This is a simplified schematic: the way the segments are arranged relative to each other is illustrative. How a real chain folds into its final 3D shape is the tertiary level.</p></div>
+${H.map((g,i)=>`<div class="card"><h2 style="color:var(--hx)">Alpha helix ${H.length>1?i+1:""}</h2>${helixSVG(g)}</div>`).join("")}
+${E.length?`<div class="card"><h2 style="color:var(--sh)">Beta-pleated sheet</h2>${sheetSVG(E)}</div>`:""}
+<div class="btns"><button class="b" id="back">← Edit primary structure</button><button class="b p" id="to3">Next: tertiary structure →</button></div>`;
+    document.getElementById("back").onclick=()=>{step=1;render()};
+    show3D(document.getElementById("v3"),segs);
+    document.getElementById("to3").onclick=()=>{step=3;render();scrollTo(0,0)};
+  }
+}
+render();
+</script>
+</body>
+</html>
