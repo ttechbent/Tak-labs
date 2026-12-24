@@ -15,6 +15,7 @@
     --accent: #1f5fd6;
     --accent-ink: #ffffff;
     --grid: #e6ecf6;
+    --red: #d62839;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -25,6 +26,7 @@
       --accent: #6ea0ff;
       --accent-ink: #0f1626;
       --grid: #172038;
+      --red: #ff6b6b;
     }
   }
 
@@ -67,6 +69,7 @@
   .intro { font-size: 1.15rem; max-width: 36rem; margin: 0; }
 
   section { background: var(--paper); border: 1px solid var(--line); padding: 1.5rem; margin-bottom: 1.5rem; }
+  #support { border: 2px solid var(--red); }
 
   /* App list */
   .app { padding: 1.25rem 0; border-top: 1px solid var(--line); }
@@ -143,12 +146,6 @@
       <p>Investigate the factors that drive weather around the world and see how they shape conditions in different places.</p>
       <a class="button" href="apps/Worldweatherlab/">Open app</a>
     </div>
-  </section>
-
-  <section id="privacy">
-    <h2>Private by design</h2>
-    <!-- EDIT: only keep statements that are true for your apps -->
-    <p>The apps run entirely in your browser. They don’t ask for names or emails, they don’t store student data, and there are no ads inside them.</p>
   </section>
 
   <section id="support">
