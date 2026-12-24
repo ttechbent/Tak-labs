@@ -78,9 +78,9 @@
   .app p { margin: 0 0 .5rem; }
   .meta { color: var(--muted); font-size: .95rem; }
   .disc {
-    font: 700 1rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    letter-spacing: .16em; color: var(--muted);
-    margin: 0 0 1rem; padding-bottom: .7rem; border-bottom: 2px solid var(--line);
+    font: 800 clamp(1.5rem, 5.5vw, 2rem)/1.15 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: .12em; color: var(--ink);
+    margin: 0 0 1.25rem; padding-bottom: .8rem; border-bottom: 4px solid var(--accent);
   }
   .soon { margin: 0; color: var(--muted); }
   .button {
@@ -109,7 +109,7 @@
 
 <main>
 
-  <!-- EDIT: copy an "app" block into the right discipline for each new app -->
+  <!-- EDIT: copy an "app" block into the right section (a science discipline or Tools) for each new app -->
 
   <section id="biology">
     <h2 class="disc">BIOLOGY</h2>
@@ -145,6 +145,15 @@
       <h3>World Weather Lab</h3>
       <p>Investigate the factors that drive weather around the world and see how they shape conditions in different places.</p>
       <a class="button" href="apps/Worldweatherlab/">Open app</a>
+    </div>
+  </section>
+
+  <section id="tools">
+    <h2 class="disc">TOOLS</h2>
+    <div class="app">
+      <h3>Book Binder: HTML to EPUB Converter</h3>
+      <p>Turn HTML into an EPUB e-book that can be read on e-readers, tablets and phones.</p>
+      <a class="button" href="apps/HTMLtoEPUB/">Open app</a>
     </div>
   </section>
 
