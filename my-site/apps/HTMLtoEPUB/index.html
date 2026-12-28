@@ -33,9 +33,10 @@ header .pick:not(.gold){background:transparent;border-color:#ffffff90;color:#fff
 header small{display:block;font-size:14px;margin-top:14px}
 #cover{display:block;width:min(100%,290px);margin:auto;border-radius:3px 7px 7px 3px;box-shadow:6px 7px 0 #fff,7px 8px 0 1px #0004,14px 16px 0 #0003}
 @media(max-width:560px){header .w{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}header h1{font-size:32px}header p{font-size:16px}.acts,header small{grid-column:1/-1}.acts{margin-top:0}header small{margin-top:0}.acts>*{flex:1 1 auto}header .lead{display:contents}#cover{grid-area:1/2}}
+.bk{max-width:1080px;margin:-8px auto 18px;padding-inline:max(16px,4vw)}#back{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid #fff;border-radius:10px;font-weight:700;line-height:1.25;color:#fff;text-decoration:none}#back:hover{background:#fff;color:var(--cloth)}
 .drag header{outline:6px dashed var(--foil);outline-offset:-12px}
 </style>
-<header><div class="w">
+<header><div class="bk"><a id="back" href="/">← Back to all apps</a></div><div class="w">
  <div class="lead"><div><h1>Bookbinder</h1><p>Turn a book saved as HTML into an EPUB for Apple Books, or a PDF.</p></div>
  <div class="acts"><label class="pick gold">Open an HTML book<input type="file" id="open" multiple accept=".html,.htm,.xhtml,.zip,image/*,text/html,application/zip"></label>
  <label class="pick">Add files to this book<input type="file" id="add" multiple accept=".html,.htm,.xhtml,.zip,image/*,text/html,application/zip"></label></div>
@@ -45,7 +46,7 @@ header small{display:block;font-size:14px;margin-top:14px}
 
 <style>
 #msg{padding-block:14px;font-weight:600;border-bottom:1px solid var(--line)}#msg ul{margin:0;padding-left:20px}
-main{padding-block:28px 120px;display:grid;gap:36px}
+main{padding-block:28px;display:grid;gap:36px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:14px}
 .sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
 .sw .c{width:44px;padding:0;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line)}.sw .c[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
@@ -80,6 +81,7 @@ main{padding-block:28px 120px;display:grid;gap:36px}
  <label class="f">Typeface<select id="face"><option value="Times">Serif</option><option value="Roboto">Sans serif</option></select></label></div>
  <p style="color:var(--soft);margin-top:12px">In an EPUB, the reader picks the text size and typeface in Apple Books.</p></section>
 </main>
+<footer class="w" style="padding-block:0 150px;text-align:right"><span id="brand" style="display:inline-block;font:700 18px/1 system-ui,sans-serif;letter-spacing:.12em;text-indent:.12em;background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:12px 20px;white-space:nowrap">TAK SCIENCE</span></footer>
 
 <style>
 #bar{position:fixed;inset:auto 0 0;background:var(--cloth);color:#fff;padding:10px 0 max(10px,env(safe-area-inset-bottom,0px));z-index:2}
