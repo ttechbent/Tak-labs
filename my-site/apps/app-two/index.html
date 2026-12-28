@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- Climate Change Sim. Copyright 2026 TAK-LABS. All rights reserved. Copying, redistributing or republishing this work as your own is not permitted. Build ID: TAKLABS-CCSIM-7f3a-2026-12 -->
+<!-- Climate Change Sim. Copyright 2026 TAK SCIENCE. All rights reserved. Copying, redistributing or republishing this work as your own is not permitted. Build ID: TAKLABS-CCSIM-7f3a-2026-12 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Climate Change Sim</title>
 <meta name="claude:search" content="An educational climate simulation for Grade 10 science. Students spin a cel-shaded Earth, adjust human activities with sliders, and watch ice caps, sea level, clouds, smog and farmland change over decades. Similar in spirit to SimEarth.">
-<meta name="author" content="TAK-LABS">
-<meta name="copyright" content="Copyright 2026 TAK-LABS. All rights reserved.">
+<meta name="author" content="TAK SCIENCE">
+<meta name="copyright" content="Copyright 2026 TAK SCIENCE. All rights reserved.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
 <style>
@@ -64,15 +64,11 @@ input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--coral)}
 .reset{width:100%;margin-top:14px}
 @media(max-width:820px){.app{grid-template-columns:1fr}#stage{order:-1;height:42vh;position:sticky;top:0;z-index:5}aside.l,aside.r{border:0;border-top:2px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){.bar u,#toast{transition:none}}
- .homebtn{display:inline-block;font:inherit;color:var(--text);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:6px 12px;min-height:38px;line-height:22px;text-decoration:none;margin-bottom:10px}
-.homebtn:hover{border-color:var(--sky)}
-.homebtn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="l">
-  <a class="homebtn" href="/">← Back to all apps</a>
  <h1>Earth health</h1>
  <p class="note">An educational simplification, not a research model. Starting values are approximate 2026 levels. Tap a city dot to see its name.</p>
  <div class="health"><span class="n" id="hn">0</span><span class="w" id="hw"></span><div class="bar"><u id="hb"></u></div></div>
@@ -86,7 +82,7 @@ input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--coral)}
  <div class="yr"><span id="yr">2026</span><small>Year</small></div>
  <div id="toast" role="status"></div>
  <div class="hud" id="hud"></div>
- <div class="tak" data-build="TAKLABS-CCSIM-7f3a">TAK-LABS</div>
+ <div class="tak" data-build="TAKLABS-CCSIM-7f3a">TAK SCIENCE</div>
 </div>
 <aside class="r">
  <h1>Human activity</h1>
@@ -101,7 +97,7 @@ input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--coral)}
 <div id="rep" role="dialog" aria-modal="true" aria-label="Earth report"><div class="rp"><div class="rbar"><button id="rx" class="reset">Close</button><button id="rdl" class="reset" hidden>Download report</button><button id="rcp" class="reset">Copy text</button><label>Name (optional) <input id="rn" type="text" maxlength="60"></label><span id="rmsg" role="status"></span></div><div class="paper" id="rbody"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const _TK='TAKLABS-CCSIM-7f3a-2026-12';console.info('Climate Change Sim \u00a9 2026 TAK-LABS. All rights reserved. Build '+_TK);
+const _TK='TAKLABS-CCSIM-7f3a-2026-12';console.info('Climate Change Sim \u00a9 2026 TAK SCIENCE. All rights reserved. Build '+_TK);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const DEF={elec:50,heat:50,pers:50,freight:50,indus:50,defor:50,hunt:50,farm:50,meat:50,waste:50,renew:25,plant:10,protect:10,effic:10,wet:10,adapt:10,ev:5,clean:5};
 const BAD=[['elec','Electricity use (homes and businesses)'],['heat','Burning gas and oil to heat buildings'],['pers','Driving gas and diesel vehicles'],['freight','Fuel for freight, shipping and aviation'],['indus','Fuel burned in manufacturing and industry'],['defor','Cutting down forests'],['hunt','Hunting and overfishing'],['farm','Intensive farming'],['meat','Meat and dairy'],['waste','Waste and plastic']];
@@ -382,7 +378,7 @@ function gen(){
 <h2>Your choices and what they would look like</h2>${ks.map(([k,l,d])=>{const r=proj(S0(),{...DEF,[k]:c[k]},74),mag=Math.abs(d)>=40?'large':Math.abs(d)>=20?'moderate':'small';
  return `<h3>${esc(l)}: ${DEF[k]} \u2192 ${c[k]} <span>(${d>0?'raised':'lowered'}, ${mag} change)</span></h3><p>${RT[k][d>0?1:0]}</p><p class='ef'><b>On its own</b> (all else at today\u2019s levels, projected to 2100): warming ${fmt(r.T-b0.T,2)} \u00b0C, sea level ${fmt(r.sea-b0.sea,0)} cm, Earth health ${fmt(r.health-b0.health,0)}, economy ${fmt(r.econ-b0.econ,0)}.</p>`}).join('')||'<p>No sliders were changed.</p>'}
 ${same.length?`<p class='mt'>Left at today\u2019s level: ${esc(same.join('; '))}.</p>`:''}
-<h2>Things to think about</h2><ul>${nt.map(x=>'<li>'+x+'</li>').join('')}<li>Which single change had the biggest effect on warming, and why?</li><li>Which of your choices has a trade-off for the economy or for people, and how could that be reduced?</li><li>Which effect took the longest to show up (ice, oceans, forests), and why?</li><li>If you could try again, what would you change, and what evidence from the simulation supports it?</li></ul><p class='mt'>Created with Climate Change Sim, \u00a9 2026 TAK-LABS. Build ${_TK}.</p>`;
+<h2>Things to think about</h2><ul>${nt.map(x=>'<li>'+x+'</li>').join('')}<li>Which single change had the biggest effect on warming, and why?</li><li>Which of your choices has a trade-off for the economy or for people, and how could that be reduced?</li><li>Which effect took the longest to show up (ice, oceans, forests), and why?</li><li>If you could try again, what would you change, and what evidence from the simulation supports it?</li></ul><p class='mt'>Created with Climate Change Sim, \u00a9 2026 TAK SCIENCE. Build ${_TK}.</p>`;
  document.getElementById('rbody').innerHTML=html;
  lastDoc='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Earth Report</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;line-height:1.5;color:#1a2433}table{border-collapse:collapse;width:100%}td,th{border:1px solid #c7d1de;padding:6px 8px;text-align:left}th{background:#eef3f8}h2{color:#0f5e8c}h3 span,.mt{font-weight:400;color:#586579}.ef{background:#eef3f8;border-radius:8px;padding:8px 10px}</style></head><body>'+html+'</body></html>'}
 const rep=document.getElementById('rep'),rmsg=document.getElementById('rmsg');let opener=null,dlc=null;
@@ -396,7 +392,7 @@ document.getElementById('rcp').onclick=()=>{const el=document.getElementById('rb
 if(window.claude&&claude.use)claude.use('downloads').then(d=>{dlc=d;document.getElementById('rdl').hidden=!d}).catch(()=>{});
 document.getElementById('rdl').onclick=()=>{if(!dlc)return;dlc.save({filename:'earth-report.html',data:lastDoc}).then(()=>{rmsg.textContent='Saved.'}).catch(e=>{rmsg.textContent=e&&e.code==='declined'?'':'Could not save the file here. Use Copy text instead.'})};
 
-setInterval(()=>{let t=stage.querySelector('.tak');if(!t||t.textContent!=='TAK-LABS'){if(t)t.remove();t=document.createElement('div');t.className='tak';t.dataset.build=_TK;t.textContent='TAK-LABS';stage.appendChild(t)}t.style.display='block';t.style.visibility='visible'},3000);
+setInterval(()=>{let t=stage.querySelector('.tak');if(!t||t.textContent!=='TAK SCIENCE'){if(t)t.remove();t=document.createElement('div');t.className='tak';t.dataset.build=_TK;t.textContent='TAK SCIENCE';stage.appendChild(t)}t.style.display='block';t.style.visibility='visible'},3000);
 
 // ---------- loop ----------
 let last=performance.now(),acc=0,uiT=0,histT=0;
