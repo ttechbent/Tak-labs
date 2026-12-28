@@ -50,22 +50,16 @@ svg text{font-family:system-ui,sans-serif}
 .lgr{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.lgr i{flex:none;width:14px;height:14px;border-radius:50%;margin-top:3px}
 .brand{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));font:700 .8rem/1 system-ui,sans-serif;letter-spacing:.12em;color:var(--mut);background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 10px;opacity:.9;pointer-events:none;z-index:5}
 .tg{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;margin-right:10px}
-.tg{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;margin-right:10px}
-.homewrap{margin:28px 0 0}
-.homebtn{display:inline-block;font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);text-decoration:none}
-.homebtn:hover{border-color:var(--acc)}
-.homebtn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-<p class="homewrap"><a class="homebtn" href="/">← Back to all apps</a></p>
 <main>
 <h1>Protein Structure Simulator</h1>
 <div class="steps" id="steps"></div>
 <div id="view"></div>
 </main>
-<div class="brand">TAK-LABS</div>
+<div class="brand">TAK SCIENCE</div>
 <script>
 const AA=[["G","Gly","Glycine",1],["A","Ala","Alanine",2],["S","Ser","Serine",3],["C","Cys","Cysteine",3],["P","Pro","Proline",3],["D","Asp","Aspartate",3],["N","Asn","Asparagine",3],["T","Thr","Threonine",4],["V","Val","Valine",4],["E","Glu","Glutamate",4],["Q","Gln","Glutamine",4],["L","Leu","Leucine",5],["I","Ile","Isoleucine",5],["M","Met","Methionine",5],["K","Lys","Lysine",5],["H","His","Histidine",5],["R","Arg","Arginine",6],["F","Phe","Phenylalanine",6],["Y","Tyr","Tyrosine",7],["W","Trp","Tryptophan",8]];
 const N=40,info={};AA.forEach(a=>info[a[0]]=a);
