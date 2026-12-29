@@ -1,0 +1,4 @@
+/apps/app-one /apps/protein-structure/ 301
+/apps/app-one/* /apps/protein-structure/:splat 301
+/apps/app-two /apps/climate-change/ 301
+/apps/app-two/* /apps/climate-change/:splat 301
