@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+if (location.hostname.endsWith("workers.dev")) {
+  location.replace("https://takscience.com" +
+    location.pathname + location.search + location.hash);
+}
+</script>
 <meta charset="utf-8">
 <title>Protein Structure Simulator</title>
 <meta name="claude:search" content="An interactive biology teaching tool. Students build a 40-amino-acid chain (primary structure), then see how R-group size predicts alpha helices and beta-pleated sheets (secondary structure) stabilised by hydrogen bonds between C=O and N–H groups. A rotatable, zoomable 3D model shows the whole chain with its helices and sheets. A third step folds the chain into its tertiary structure and colour-codes hydrogen bonds, hydrophobic interactions, ionic bonds and disulfide bridges. A fourth step assembles 2, 3 or 4 copies of the chain into a quaternary structure. Looks like a clean educational diagram app; also called a protein folding explainer.">
