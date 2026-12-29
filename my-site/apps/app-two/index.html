@@ -2,6 +2,12 @@
 <!-- Climate Change Sim. Copyright 2026 TAK SCIENCE. All rights reserved. Copying, redistributing or republishing this work as your own is not permitted. Build ID: TAKLABS-CCSIM-7f3a-2026-12 -->
 <html lang="en">
 <head>
+<script>
+if (location.hostname.endsWith("workers.dev")) {
+  location.replace("https://takscience.com" +
+    location.pathname + location.search + location.hash);
+}
+</script>
 <meta charset="utf-8">
 <title>Climate Change Sim</title>
 <meta name="claude:search" content="An educational climate simulation for Grade 10 science. Students spin a cel-shaded Earth, adjust human activities with sliders, and watch ice caps, sea level, clouds, smog and farmland change over decades. Similar in spirit to SimEarth.">
